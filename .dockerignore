@@ -1,0 +1,26 @@
+# Dependencies and build output
+node_modules
+dist
+coverage
+
+# VCS and editor metadata
+.git
+.gitignore
+.vscode
+
+# Runtime data mounts (should never be in image context)
+cache
+database
+
+# Docker files that are not needed in build context
+docker-compose.yml
+
+# Environment files
+.env
+.env.*
+
+# Misc
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
