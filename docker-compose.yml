@@ -1,0 +1,49 @@
+﻿services:
+  core:
+    container_name: booker-core
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: always
+    environment:
+      - POSTGRES_USER=${BOOKER_USERNAME}
+      - POSTGRES_PASSWORD=${BOOKER_PASSWORD}
+      - POSTGRES_DATABASE=${BOOKER_DATABASE}
+    ports:
+      - "${BOOKER_PORT}:3000"
+    depends_on:
+      - database
+      - cache
+    volumes:
+      - ./src:/app/src
+  database:
+    container_name: booker-database
+    image: postgres:14.22-trixie
+    restart: always
+    environment:
+      - POSTGRES_USER=${BOOKER_USERNAME}
+      - POSTGRES_PASSWORD=${BOOKER_PASSWORD}
+      - POSTGRES_DB=${BOOKER_DATABASE}
+      - PGDATA=/var/lib/postgresql/data
+      - TZ=UTC
+      - LANG=C.UTF-8
+    ports:
+      - "${BOOKER_DB_PORT}:3306"
+    volumes:
+      - ./database:/docker-entrypoint-initdb.d
+  cache:
+    container_name: booker-cache
+    image: redis:alpine
+    restart: always
+    command: redis-server --appendonly yes
+    environment:
+      - TZ=UTC
+      - LANG=C.UTF-8
+      - REDIS_PASSWORD=${BOOKER_PASSWORD}
+      - REDIS_APPENDONLY=yes
+      - REDIS_APPENDFILENAME=appendonly.aof
+      - REDIS_DIR=/data
+    volumes:
+      - ./cache:/data
+    ports:
+      - "${BOOKER_CACHE_PORT}:6379"
