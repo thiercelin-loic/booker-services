@@ -20,15 +20,13 @@
       - booker
   database:
     container_name: booker-database
-    image: postgres:14.22-trixie
+    image: mysql:5.7
     restart: always
     environment:
-      - POSTGRES_USER=${BOOKER_USERNAME}
-      - POSTGRES_PASSWORD=${BOOKER_PASSWORD}
-      - POSTGRES_DB=${BOOKER_DATABASE}
-      - PGDATA=/var/lib/postgresql/data
-      - TZ=UTC
-      - LANG=C.UTF-8
+      - MYSQL_ROOT_PASSWORD=${BOOKER_PASSWORD}
+      - MYSQL_DATABASE=${BOOKER_DATABASE}
+      - MYSQL_USER=${BOOKER_USERNAME}
+      - MYSQL_PASSWORD=${BOOKER_PASSWORD}
     ports:
       - "${BOOKER_DB_PORT}:3306"
     volumes:
