@@ -10,6 +10,7 @@ import { BookingsModule } from './bookings/bookings.module';
 import { UsersModule } from './users/users.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { RedisModule } from './redis/redis.module';
 
 @Module({
   imports: [
@@ -34,7 +35,8 @@ import { TypeOrmModule } from '@nestjs/typeorm';
     ListingsModule,
     ReviewsModule,
     InboxModule,
-    MessagesModule
+    MessagesModule,
+    RedisModule,
   ],
   controllers: [AppController],
   providers: [AppService],
