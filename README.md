@@ -12,7 +12,7 @@ Backend services and deployment entrypoint for the Booker platform.
 
 ## Table of Contents
 
-- [Booker - Customizable Booking Plateform](#booker---customizable-booking-plateform)
+- [Booker - Customizable Booking Platform](#booker---customizable-booking-platform)
   - [Table of Contents](#table-of-contents)
   - [Description](#description)
   - [Demo](#demo)
