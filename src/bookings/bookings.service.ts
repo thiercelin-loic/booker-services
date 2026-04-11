@@ -15,10 +15,15 @@ export class BookingsService {
   ) {}
 
   create(createBookingDto: CreateBookingDto): Promise<Booking> {
+    const rawConfirmation = (createBookingDto as { confirmation?: unknown })
+      .confirmation;
+
     const booking = this.bookingRepository.create({
       ...createBookingDto,
+      confirmation: this.normalizeConfirmation(rawConfirmation, false),
       listing: this.buildListingReference(createBookingDto.listing),
     });
+
     return this.bookingRepository.save(booking);
   }
 
@@ -31,11 +36,19 @@ export class BookingsService {
   }
 
   update(id: number, updateBookingDto: UpdateBookingDto) {
-    const { listing, ...rest } = updateBookingDto;
+    const updatePayload = updateBookingDto as Partial<CreateBookingDto> & {
+      confirmation?: unknown;
+    };
+    const { listing, ...rest } = updatePayload;
     const updateData: Partial<Booking> = { ...rest };
+    const rawConfirmation = updatePayload.confirmation;
 
     if (listing !== undefined) {
       updateData.listing = this.buildListingReference(listing);
+    }
+
+    if (rawConfirmation !== undefined) {
+      updateData.confirmation = this.normalizeConfirmation(rawConfirmation, false);
     }
 
     return this.bookingRepository.update(id, updateData);
@@ -49,5 +62,29 @@ export class BookingsService {
     const listing = new Listing();
     listing.id = listingId;
     return listing;
+  }
+
+  private normalizeConfirmation(value: unknown, fallback: boolean): boolean {
+    if (typeof value === 'boolean') {
+      return value;
+    }
+
+    if (typeof value === 'number') {
+      return value !== 0;
+    }
+
+    if (typeof value === 'string') {
+      const normalized = value.trim().toLowerCase();
+
+      if (normalized === '' || normalized === 'false' || normalized === '0') {
+        return false;
+      }
+
+      if (normalized === 'true' || normalized === '1') {
+        return true;
+      }
+    }
+
+    return fallback;
   }
 }

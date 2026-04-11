@@ -1,4 +1,10 @@
-import { IsBoolean, IsInt, IsString, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsInt,
+  IsOptional,
+  IsString,
+  MaxLength,
+} from 'class-validator';
 
 export class CreateBookingDto {
   @IsInt()
@@ -16,6 +22,7 @@ export class CreateBookingDto {
   @MaxLength(10)
   departure: string;
 
+  @IsOptional()
   @IsBoolean()
-  confirmation: boolean;
+  confirmation?: boolean;
 }

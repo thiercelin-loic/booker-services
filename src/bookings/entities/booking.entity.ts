@@ -25,6 +25,6 @@ export class Booking {
   @Column('tinytext')
   departure: string;
 
-  @Column('boolean')
+  @Column('boolean', { default: false })
   confirmation: boolean;
 }
