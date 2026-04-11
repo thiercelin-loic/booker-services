@@ -46,4 +46,3 @@ export class User {
   @Column({ nullable: true, type: 'text' })
   refresh_token: string | null;
 }
-

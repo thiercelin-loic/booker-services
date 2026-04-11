@@ -20,8 +20,8 @@ import { RedisModule } from './redis/redis.module';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         type: 'mysql',
-        host: configService.get('BOOKER_HOST'),
-        port: parseInt(configService.get('BOOKER_DB_PORT', '3306'), 10),
+        host: configService.get<string>('BOOKER_HOST', 'database'),
+        port: configService.get<number>('BOOKER_DB_PORT', 3306),
         username: configService.get('BOOKER_USERNAME'),
         password: configService.get('BOOKER_PASSWORD'),
         database: configService.get('BOOKER_DATABASE'),

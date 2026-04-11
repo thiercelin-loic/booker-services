@@ -8,16 +8,18 @@ export class SessionsService {
   constructor(
     @InjectRepository(Session)
     private sessionsRepository: Repository<Session>,
-  ) { }
+  ) {}
   async findByUserId(userId: string) {
-    const sessions = await this.sessionsRepository.find({ where: { user: { id: userId } } });
+    const sessions = await this.sessionsRepository.find({
+      where: { user: { id: userId } },
+    });
     return sessions;
   }
 
   async delete(sessionId: string, userId: string) {
     const result = await this.sessionsRepository.delete({
       id: sessionId,
-      user: { id: userId }
+      user: { id: userId },
     });
 
     return (result.affected ?? 0) > 0;

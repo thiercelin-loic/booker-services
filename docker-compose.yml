@@ -1,19 +1,39 @@
 ﻿services:
+  client:
+    container_name: booker-client
+    image: booker-client
+    build:
+      context: ../booker-client
+      dockerfile: Dockerfile
+    restart: always
+    env_file:
+      - .env
+    environment:
+      - DOMAIN=${BOOKER_CLIENT_DOMAIN:-localhost}
+      - EMAIL=${BOOKER_CLIENT_EMAIL:-admin@example.com}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./certbot:/etc/letsencrypt
+    networks:
+      - booker
   core:
     container_name: booker-core
+    image: booker-core
     build:
       context: .
       dockerfile: Dockerfile
     restart: always
-    environment:
-      - POSTGRES_USER=${BOOKER_USERNAME}
-      - POSTGRES_PASSWORD=${BOOKER_PASSWORD}
-      - POSTGRES_DATABASE=${BOOKER_DATABASE}
+    env_file:
+      - .env
     ports:
-      - "${BOOKER_PORT}:3000"
+      - "3000:3000"
     depends_on:
-      - database
-      - cache
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
     volumes:
       - ./src:/app/src
     networks:
@@ -22,15 +42,20 @@
     container_name: booker-database
     image: mysql:5.7
     restart: always
+    env_file:
+      - .env
     environment:
       - MYSQL_ROOT_PASSWORD=${BOOKER_PASSWORD}
       - MYSQL_DATABASE=${BOOKER_DATABASE}
-      - MYSQL_USER=${BOOKER_USERNAME}
-      - MYSQL_PASSWORD=${BOOKER_PASSWORD}
     ports:
       - "${BOOKER_DB_PORT}:3306"
     volumes:
       - ./database:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -p${BOOKER_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - booker
   cache:
@@ -38,19 +63,21 @@
     image: redis:alpine
     restart: always
     command: redis-server --appendonly yes
-    environment:
-      - TZ=UTC
-      - LANG=C.UTF-8
-      - REDIS_PASSWORD=${BOOKER_PASSWORD}
-      - REDIS_APPENDONLY=yes
-      - REDIS_APPENDFILENAME=appendonly.aof
-      - REDIS_DIR=/data
+    env_file:
+      - .env
+    ports:
+      - "${REDIS_PORT}:6379"
     volumes:
       - ./cache:/data
-    ports:
-      - "${BOOKER_CACHE_PORT}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - booker
+
 networks:
   booker:
+    name: booker-network
     driver: bridge

@@ -3,12 +3,12 @@ import Redis from 'ioredis';
 
 @Injectable()
 export class RedisService implements OnModuleInit, OnModuleDestroy {
-  private client: Redis;
+  private client!: Redis;
 
-  async onModuleInit() {
+  onModuleInit() {
     this.client = new Redis({
-      host: process.env.BOOKER_HOST || 'localhost',
-      port: parseInt(process.env.BOOKER_CACHE_PORT || '6379'),
+      host: process.env.REDIS_HOST || 'localhost',
+      port: Number.parseInt(process.env.REDIS_PORT || '6379', 10),
     });
 
     this.client.on('connect', () => {
@@ -21,15 +21,17 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleDestroy() {
-    await this.client.quit();
+    if (this.client) {
+      await this.client.quit();
+    }
   }
 
   async get<T>(key: string): Promise<T | null> {
     const data = await this.client.get(key);
-    return data ? JSON.parse(data) : null;
+    return data ? (JSON.parse(data) as T) : null;
   }
 
-  async set(key: string, value: any): Promise<void> {
+  async set(key: string, value: unknown): Promise<void> {
     await this.client.set(key, JSON.stringify(value));
   }
 
@@ -38,6 +40,6 @@ export class RedisService implements OnModuleInit, OnModuleDestroy {
   }
 
   async keys(pattern: string): Promise<string[]> {
-    return await this.client.keys(pattern);
+    return this.client.keys(pattern);
   }
 }

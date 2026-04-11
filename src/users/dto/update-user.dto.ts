@@ -16,7 +16,7 @@ export class UpdateUserDto {
 
   @IsString()
   @IsNotEmpty()
-  refresh_token?: string;
+  refresh_token?: string | null;
 
   @IsBoolean()
   email_verified?: boolean;
@@ -25,4 +25,3 @@ export class UpdateUserDto {
   @IsNotEmpty()
   password_hash?: string;
 }
-
