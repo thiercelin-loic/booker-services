@@ -46,11 +46,27 @@ lerna-debug.log*
 .temp
 .tmp
 
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+
 # Runtime data
 pids
 *.pid
 *.seed
 *.pid.lock
+
+# SSL certificates (persisted by client service)
+/certbot/*
+!/certbot/.gitkeep
+
+# Redis persistence files generated locally
+/cache/*
+!/cache/.gitkeep
+!/cache/appendonlydir/
+/cache/appendonlydir/*
+!/cache/appendonlydir/.gitkeep
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
